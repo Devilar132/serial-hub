@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% block title %}Movimentação #{{ movement.id }} — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/movements">Movimentações</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">{{ movement.description[:40] }}{% if movement.description|length > 40 %}…{% endif %}</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>{{ movement.description }}</h1>
+    <p class="page-subtitle">{{ movement.movement_type.value }} · <span class="badge badge-{{ movement.status.value }}">{{ movement.status.value }}</span></p>
+  </div>
+  <a class="btn btn-secondary" href="/movements">{{ i('arrow-left', 'btn-ico') }} Lista</a>
+</div>
+
+<div class="card">
+  <p class="section-label">{{ i('file-text') }} Resumo</p>
+  <dl class="meta-grid">
+    <div class="meta-item">
+      <dt>Descrição</dt>
+      <dd>{{ movement.description }}</dd>
+    </div>
+    {% if movement.invoice %}
+    <div class="meta-item">
+      <dt>Nota fiscal</dt>
+      <dd>{{ movement.invoice }}</dd>
+    </div>
+    {% endif %}
+    <div class="meta-item">
+      <dt>Responsável</dt>
+      <dd>{{ movement.created_by.name }}</dd>
+    </div>
+    <div class="meta-item">
+      <dt>Criada em</dt>
+      <dd class="muted">{{ format_dt(movement.created_at) }}</dd>
+    </div>
+  </dl>
+  {% if movement.notes %}
+  <div class="divider"></div>
+  <p style="margin:0;color:var(--text-secondary)"><strong>Observação:</strong> {{ movement.notes }}</p>
+  {% endif %}
+  {% if movement.status.value == 'rascunho' and user.role.value != 'viewer' %}
+  <div class="actions-row">
+    <form method="post" action="/movements/{{ movement.id }}/confirm"
+      data-confirm="Confirmar esta movimentação? O status dos componentes vinculados será atualizado."
+      data-confirm-title="Confirmar movimentação"
+      data-confirm-ok="Confirmar">
+      <button type="submit" class="btn btn-success">{{ i('check-circle', 'btn-ico') }} Confirmar</button>
+    </form>
+    <form method="post" action="/movements/{{ movement.id }}/cancel"
+      data-confirm="Cancelar este rascunho? Nenhum componente será alterado."
+      data-confirm-title="Cancelar rascunho"
+      data-confirm-danger
+      data-confirm-ok="Cancelar">
+      <button type="submit" class="btn btn-danger">{{ i('x-circle', 'btn-ico') }} Cancelar</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card card-flush">
+  <div class="card-title-row">
+    {{ i('package') }}
+    <h2 class="card-header" style="margin:0">Vinculados ({{ movement.items|length }})</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Serial</th><th>Nome</th><th>Versão</th><th>Código</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for item in movement.items %}
+        <tr>
+          <td><a href="/components/{{ item.component.id }}"><span class="sn-chip">{{ item.component.serial_number }}</span></a></td>
+          <td>{{ item.component.name }}</td>
+          <td><span class="version-badge">{{ format_version_label(item.component.version) }}</span></td>
+          <td>{{ item.component.product_code }}</td>
+          <td><span class="badge badge-{{ item.component.status.value }}">{{ item.component.status.value }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5"><div class="empty-state">Nenhum componente vinculado.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if movement.status.value == 'rascunho' and user.role.value != 'viewer' %}
+<div class="card">
+  <p class="section-label">{{ i('plus') }} Adicionar componentes</p>
+  <form method="get" class="inline" style="margin-bottom:1.25rem">
+    <input class="input-search" name="q" value="{{ q }}" placeholder="SN, nome ou código" />
+    <button type="submit" class="btn btn-secondary">{{ i('search', 'btn-ico') }} Buscar</button>
+  </form>
+  <form method="post" action="/movements/{{ movement.id }}/add" class="form-stack">
+    <div class="field">
+      <label for="serials_raw">Colar SNs (linha ou vírgula)</label>
+      <textarea id="serials_raw" name="serials_raw" placeholder="LaEr5UH&#10;Ab12Cd34Ef"></textarea>
+    </div>
+    {% if available %}
+    <div class="table-wrap" style="margin-bottom:1rem;border:1px solid var(--border);border-radius:var(--radius-sm)">
+      <table>
+        <thead>
+          <tr><th></th><th>SN</th><th>Nome</th><th>Versão</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for c in available %}
+          <tr>
+            <td><input type="checkbox" name="component_ids" value="{{ c.id }}" /></td>
+            <td><span class="sn-chip">{{ c.serial_number }}</span></td>
+            <td>{{ c.name }}</td>
+            <td><span class="version-badge">{{ format_version_label(c.version) }}</span></td>
+            <td><span class="badge badge-{{ c.status.value }}">{{ c.status.value }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="hint">Use a busca ou cole SNs no campo acima.</p>
+    {% endif %}
+    <button type="submit" class="btn">{{ i('check-circle', 'btn-ico') }} Adicionar selecionados</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

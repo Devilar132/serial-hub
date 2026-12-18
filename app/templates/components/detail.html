@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% from 'macros/audit.html' import audit_details %}
+{% block title %}{{ component.name }} — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/components">Componentes</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">{{ component.name }}</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>{{ component.name }}</h1>
+    <p class="page-subtitle">
+      <span class="version-badge">{{ format_version_label(component.version) }}</span>
+      · <span class="sn-chip">{{ component.serial_number }}</span>
+    </p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-secondary" href="/components/labels?ids={{ component.id }}" title="Baixa o CSV para o BarTender">{{ i('printer', 'btn-ico') }} Etiqueta (BarTender)</a>
+    {% if user.role.value != 'viewer' %}
+    <a class="btn" href="/components/{{ component.id }}/edit">{{ i('pencil', 'btn-ico') }} Editar</a>
+    <form method="post" action="/components/{{ component.id }}/delete" style="display:inline"
+      data-confirm="Excluir este componente? Ele deixa de aparecer na lista."
+      data-confirm-title="Excluir componente"
+      data-confirm-danger
+      data-confirm-ok="Excluir">
+      <button type="submit" class="btn btn-danger">{{ i('trash', 'btn-ico') }} Excluir</button>
+    </form>
+    {% endif %}
+    <a class="btn btn-secondary" href="/components">{{ i('arrow-left', 'btn-ico') }} Lista</a>
+  </div>
+</div>
+
+{% if created %}
+<div class="flash flash-success">
+  {{ i('check-circle', 'alert-ico') }}
+  <span>Componente criado com sucesso. Cole a etiqueta antes de guardar a peça.</span>
+  <a class="btn btn-sm flash-action" href="/components/labels?ids={{ component.id }}">{{ i('printer', 'btn-ico') }} Etiqueta (BarTender)</a>
+</div>
+{% endif %}
+{% if updated %}
+<div class="flash flash-success">{{ i('check-circle', 'alert-ico') }} Alterações salvas.</div>
+{% endif %}
+
+<div class="two-col">
+  <div class="card">
+    <p class="section-label">{{ i('package') }} Dados</p>
+    <dl class="meta-grid">
+      <div class="meta-item">
+        <dt>Tipo</dt>
+        <dd>{{ format_kind_label(component.kind) }}</dd>
+      </div>
+      <div class="meta-item">
+        <dt>Versão</dt>
+        <dd>{{ format_version_label(component.version) }}</dd>
+      </div>
+      <div class="meta-item">
+        <dt>Código</dt>
+        <dd>{{ component.product_code }}</dd>
+      </div>
+      <div class="meta-item">
+        <dt>NCM</dt>
+        <dd>{{ component.ncm }}</dd>
+      </div>
+      <div class="meta-item">
+        <dt>Status</dt>
+        <dd><span class="badge badge-{{ component.status.value }}">{{ component.status.value }}</span></dd>
+      </div>
+      <div class="meta-item">
+        <dt>Responsável</dt>
+        <dd>{{ component.material_responsible or '—' }}</dd>
+      </div>
+      <div class="meta-item">
+        <dt>Custo</dt>
+        <dd>{{ format_cost(component.cost) }}</dd>
+      </div>
+      <div class="meta-item">
+        <dt>Cadastro</dt>
+        <dd class="muted">{{ format_dt(component.created_at) }}</dd>
+      </div>
+    </dl>
+    {% if component.notes %}
+    <div class="divider"></div>
+    <p class="muted" style="margin:0;font-size:0.9rem"><strong style="color:var(--text-secondary)">Obs.:</strong> {{ component.notes }}</p>
+    {% endif %}
+  </div>
+  <div class="card card-flush">
+    <div class="card-title-row">
+      {{ i('activity') }}
+      <h2 class="card-header" style="margin:0">Histórico de status</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Quando</th><th>Transição</th><th>Usuário</th><th>Mov.</th></tr>
+        </thead>
+        <tbody>
+          {% for h in history %}
+          <tr>
+            <td class="muted">{{ format_dt(h.created_at) }}</td>
+            <td>{{ h.from_status.value }} → {{ h.to_status.value }}</td>
+            <td>{{ h.user.name if h.user else '—' }}</td>
+            <td>{% if h.movement_id %}<a href="/movements/{{ h.movement_id }}">#{{ h.movement_id }}</a>{% else %}—{% endif %}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4"><div class="empty-state">Sem histórico registrado.</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card card-flush">
+  <div class="card-title-row">
+    {{ i('shield') }}
+    <h2 class="card-header" style="margin:0">Alterações</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="audit-table">
+      <thead>
+        <tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>O que mudou</th></tr>
+      </thead>
+      <tbody>
+        {% for e in audit_entries %}
+        <tr>
+          <td class="muted nowrap">{{ format_dt(e.created_at) }}</td>
+          <td class="nowrap">{{ e.user.name if e.user else (e.username or '—') }}</td>
+          <td><span class="audit-badge audit-badge-{{ action_tone(e.action) }}">{{ action_label(e.action) }}</span></td>
+          <td>{{ audit_details(e.details, parse_details) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4"><div class="empty-state">Nenhuma alteração registrada desde a ativação da auditoria.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

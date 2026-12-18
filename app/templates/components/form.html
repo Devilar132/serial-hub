@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% block title %}Novo componente — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/components">Componentes</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">Unitário</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Cadastro unitário</h1>
+    <p class="page-subtitle">Uma peça por vez — serial gerado ao salvar.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-secondary" href="/components/batch">{{ i('layers', 'btn-ico') }} Cadastro em lote</a>
+    <a class="btn btn-secondary" href="/components">{{ i('arrow-left', 'btn-ico') }} Lista</a>
+  </div>
+</div>
+
+<div class="form-page">
+  <div class="card form-panel">
+    <p class="section-label">{{ i('package') }} Dados do componente</p>
+    <form method="post" class="form-stack form-grid">
+      <div class="field">
+        <label for="kind">Tipo</label>
+        <select id="kind" name="kind" required>
+          {% for value, label in component_kind_choices %}
+          <option value="{{ value }}" {% if value == 'hardware' %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <p class="hint">Hardware gera SN com 7 caracteres; software com 10 (como no SNGenerator).</p>
+      </div>
+      <div class="field">
+        <label for="name">Nome do produto</label>
+        <input id="name" name="name" required placeholder="Ex.: CPU" />
+      </div>
+      <div class="field">
+        <label for="version">Versão</label>
+        <input id="version" name="version" required placeholder="Ex.: 1.2" value="1.0" />
+        <p class="hint">Só o número (ex.: 1.2).</p>
+      </div>
+      <div class="field">
+        <label for="product_code">Código do produto</label>
+        <input id="product_code" name="product_code" required placeholder="Ex.: TM0218" />
+      </div>
+      <div class="field">
+        <label for="ncm">NCM</label>
+        <input id="ncm" name="ncm" type="number" required placeholder="90309090" />
+      </div>
+      <div class="field">
+        <label for="status">Status inicial</label>
+        <select id="status" name="status">
+          {% for s in ComponentStatus %}
+          <option value="{{ s.value }}">{{ s.value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="material_responsible">Responsável pelo material</label>
+        <input id="material_responsible" name="material_responsible" placeholder="Ex.: João Silva" />
+      </div>
+      <div class="field">
+        <label for="cost">Custo</label>
+        <input id="cost" name="cost" inputmode="decimal" placeholder="Ex.: 1500,00" />
+        <p class="hint">Opcional · use vírgula para centavos (R$).</p>
+      </div>
+      <div class="field field-span-all">
+        <label for="notes">Observações</label>
+        <textarea id="notes" name="notes" placeholder="Opcional"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn">{{ i('check-circle', 'btn-ico') }} Criar componente</button>
+      </div>
+    </form>
+  </div>
+  <aside class="card form-hints">
+    <p class="section-label">{{ i('hash') }} Cadastro</p>
+    <ul>
+      <li><strong>Serial único</strong> — criado ao salvar, pronto para movimentações.</li>
+      <li><strong>Versão separada</strong> — na lista aparece como “Versão 1.2”.</li>
+      <li>Para várias unidades iguais, use <a href="/components/batch">cadastro em lote</a>.</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% block title %}Movimentações — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/dashboard">Dashboard</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">Movimentações</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Movimentações</h1>
+    <p class="page-subtitle">Vendas, descartes e transferências com confirmação e vínculo de SNs.</p>
+  </div>
+  {% if user.role.value != 'viewer' %}
+  <a class="btn" href="/movements/new">{{ i('plus', 'btn-ico') }} Nova</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form method="get" class="inline filter-bar">
+    <select name="status">
+      <option value="">Todos os status</option>
+      {% for s in MovementStatus %}
+      <option value="{{ s.value }}" {% if status == s.value %}selected{% endif %}>{{ s.value }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">{{ i('filter', 'btn-ico') }} Filtrar</button>
+  </form>
+</div>
+
+<div class="card card-flush">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo</th>
+          <th>Descrição</th>
+          <th>NF</th>
+          <th>Itens</th>
+          <th>Status</th>
+          <th>Criado por</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in items %}
+        <tr>
+          <td>{{ m.movement_type.value }}</td>
+          <td><a href="/movements/{{ m.id }}">{{ m.description }}</a></td>
+          <td>{{ m.invoice or '—' }}</td>
+          <td>{{ m.items|length }}</td>
+          <td><span class="badge badge-{{ m.status.value }}">{{ m.status.value }}</span></td>
+          <td class="muted">{{ m.created_by.name if m.created_by else '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6"><div class="empty-state">{{ i('truck', 'empty-ico') }}<br/>Nenhuma movimentação.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="pagination">
+  {% if page > 1 %}<a href="?status={{ status }}&page={{ page - 1 }}">← Anterior</a>{% endif %}
+  <span class="muted">Página {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="?status={{ status }}&page={{ page + 1 }}">Próxima →</a>{% endif %}
+</div>
+{% endblock %}

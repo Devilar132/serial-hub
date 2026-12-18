@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% block title %}Edição em lote — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/components">Componentes</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">Edição em lote</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Edição em lote</h1>
+    <p class="page-subtitle">
+      <strong>{{ components|length }}</strong> componente(s) selecionado(s). Preencha só o que deseja alterar em todos.
+    </p>
+  </div>
+  <a class="btn btn-secondary" href="/components">{{ i('arrow-left', 'btn-ico') }} Lista</a>
+</div>
+
+<div class="form-page">
+  <div class="card form-panel">
+    <p class="section-label">{{ i('layers') }} Campos a aplicar</p>
+    <form method="post" action="/components/bulk-update" class="form-stack form-grid">
+      {% for c in components %}
+      <input type="hidden" name="component_ids" value="{{ c.id }}" />
+      {% endfor %}
+      <div class="field">
+        <label for="name">Nome do produto</label>
+        <input id="name" name="name" placeholder="Deixe vazio para não alterar" />
+      </div>
+      <div class="field">
+        <label for="version">Versão</label>
+        <input id="version" name="version" placeholder="Ex.: 1.3" />
+      </div>
+      <div class="field">
+        <label for="product_code">Código do produto</label>
+        <input id="product_code" name="product_code" placeholder="Deixe vazio para não alterar" />
+      </div>
+      <div class="field">
+        <label for="ncm">NCM</label>
+        <input id="ncm" name="ncm" type="number" placeholder="Deixe vazio para não alterar" />
+      </div>
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="">— manter status atual —</option>
+          {% for s in ComponentStatus %}
+          <option value="{{ s.value }}">{{ s.value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="material_responsible">Responsável pelo material</label>
+        <input id="material_responsible" name="material_responsible" placeholder="Deixe vazio para não alterar" />
+      </div>
+      <div class="field">
+        <label for="cost">Custo</label>
+        <input id="cost" name="cost" inputmode="decimal" placeholder="Deixe vazio para não alterar" />
+      </div>
+      <div class="field field-span-all">
+        <label for="notes">Observações</label>
+        <textarea id="notes" name="notes" placeholder="Só altera se marcar a opção abaixo"></textarea>
+        <label class="checkbox-inline">
+          <input type="checkbox" name="replace_notes" value="1" />
+          Substituir observações em todos os selecionados
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-lg">{{ i('check-circle', 'btn-ico') }} Aplicar em lote</button>
+      </div>
+    </form>
+  </div>
+  <aside class="card form-hints">
+    <p class="section-label">{{ i('package') }} Selecionados</p>
+    <ul class="bulk-sn-list">
+      {% for c in components[:12] %}
+      <li><span class="sn-chip">{{ c.serial_number }}</span> {{ c.name }}</li>
+      {% endfor %}
+      {% if components|length > 12 %}
+      <li class="muted">… e mais {{ components|length - 12 }}</li>
+      {% endif %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}

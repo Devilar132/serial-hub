@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% block title %}Cadastro em lote — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/components">Componentes</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">Lote</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Cadastro em lote</h1>
+    <p class="page-subtitle">Mesmo produto, várias unidades — cada uma recebe um serial number único automaticamente.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-secondary" href="/components/new">{{ i('plus', 'btn-ico') }} Unitário</a>
+    <a class="btn btn-secondary" href="/components">{{ i('arrow-left', 'btn-ico') }} Lista</a>
+  </div>
+</div>
+
+<div class="form-page">
+  <div class="card form-panel">
+    <p class="section-label">{{ i('layers') }} Dados comuns do lote</p>
+    <form method="post" action="/components/batch" class="form-stack form-grid form-grid-3">
+      <div class="field">
+        <label for="kind">Tipo</label>
+        <select id="kind" name="kind" required>
+          {% for value, label in component_kind_choices %}
+          <option value="{{ value }}" {% if value == 'hardware' %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="name">Nome do produto</label>
+        <input id="name" name="name" required placeholder="Ex.: CPU" />
+      </div>
+      <div class="field">
+        <label for="version">Versão</label>
+        <input id="version" name="version" required placeholder="Ex.: 1.2" value="1.0" />
+      </div>
+      <div class="field">
+        <label for="product_code">Código do produto</label>
+        <input id="product_code" name="product_code" required placeholder="Ex.: TM0218" />
+      </div>
+      <div class="field">
+        <label for="ncm">NCM</label>
+        <input id="ncm" name="ncm" type="number" required placeholder="90309090" />
+      </div>
+      <div class="field">
+        <label for="quantity">Quantidade</label>
+        <input id="quantity" name="quantity" type="number" min="1" max="500" value="10" required />
+        <p class="hint">Máximo 500 unidades por lote.</p>
+      </div>
+      <div class="field">
+        <label for="status">Status inicial</label>
+        <select id="status" name="status">
+          {% for s in ComponentStatus %}
+          <option value="{{ s.value }}">{{ s.value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="material_responsible">Responsável pelo material</label>
+        <input id="material_responsible" name="material_responsible" placeholder="Ex.: João Silva" />
+      </div>
+      <div class="field">
+        <label for="cost">Custo</label>
+        <input id="cost" name="cost" inputmode="decimal" placeholder="Ex.: 1500,00" />
+      </div>
+      <div class="field field-span-all">
+        <label for="notes">Observações (opcional, vale para todo o lote)</label>
+        <textarea id="notes" name="notes" placeholder="Lote produção mar/2026…"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-lg">{{ i('check-circle', 'btn-ico') }} Gerar lote</button>
+      </div>
+    </form>
+  </div>
+  <aside class="card form-hints">
+    <p class="section-label">{{ i('shield') }} Lote</p>
+    <ul>
+      <li><strong>Um SN por unidade</strong> — 7 caracteres (hardware) ou 10 (software).</li>
+      <li><strong>Nome + versão</strong> — ex.: CPU e 1.2 (não use CPU_V1.2 no nome).</li>
+      <li><strong>Até 500 peças</strong> por envio; use observações para rastrear o lote.</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

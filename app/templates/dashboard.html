@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% block title %}Dashboard — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  {{ i('layout') }}
+  <span class="breadcrumb-current">Dashboard</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Olá, {{ user.name.split(' ')[0] }}</h1>
+    <p class="page-subtitle">Visão geral do estoque. Use o menu à esquerda para cadastros e movimentações.</p>
+  </div>
+  {% if user.role.value != 'viewer' %}
+  <div class="toolbar">
+    <a class="btn btn-secondary" href="/components/new">{{ i('plus', 'btn-ico') }} Novo componente</a>
+    <a class="btn" href="/movements/new">{{ i('truck', 'btn-ico') }} Nova movimentação</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card">
+    <div class="label">Componentes ativos</div>
+    <div class="value">{{ total_components }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Em estoque</div>
+    <div class="value">{{ in_stock }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Rascunhos de movimentação</div>
+    <div class="value">{{ draft_movements }}</div>
+  </div>
+</div>
+
+<div class="card card-flush">
+  <h2 class="card-header card-header-lg">Últimas movimentações</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo</th>
+          <th>Descrição</th>
+          <th>Status</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in recent %}
+        <tr>
+          <td>{{ m.movement_type.value }}</td>
+          <td><a href="/movements/{{ m.id }}">{{ m.description }}</a></td>
+          <td><span class="badge badge-{{ m.status.value }}">{{ m.status.value }}</span></td>
+          <td class="muted">{{ format_dt(m.created_at) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4"><div class="empty-state">Nenhuma movimentação registrada.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Serial Hub — Apresentação ao projeto</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0c0f14; height: 100%; }
+  body {
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    color: #e8eaed;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  :root {
+    --bg: #12151c;
+    --panel: #1a1f28;
+    --border: rgba(148, 163, 184, 0.16);
+    --text-2: #b4bcc8;
+    --muted: #7a8494;
+    --accent: #3d8f88;
+    --accent-soft: rgba(61, 143, 136, 0.14);
+    --accent-text: #8fc2bc;
+    --danger: #c46b6b;
+    --danger-text: #d9a0a0;
+    --success-text: #8fbaa8;
+  }
+
+  .deck {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slide {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+    padding: 52px 72px 60px;
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+    transform-origin: center center;
+  }
+  .slide.active { display: flex; }
+  .slide::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: var(--accent);
+  }
+
+  .footer {
+    position: absolute;
+    left: 72px; right: 72px; bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    z-index: 2;
+  }
+  .footer img { height: 20px; }
+  .footer .pg { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+  .footer .hint { font-size: 12px; }
+
+  .kicker {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  h2 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 8px; }
+  .lead { font-size: 18px; color: var(--text-2); line-height: 1.5; max-width: 980px; }
+
+  .body { flex: 1; display: flex; gap: 36px; margin-top: 24px; min-height: 0; }
+  .body.v-center { align-items: center; }
+  .body.stack { flex-direction: column; justify-content: center; gap: 22px; margin-top: 12px; }
+  .col { flex: 1; min-width: 0; }
+  .col-narrow { flex: 0 0 380px; }
+
+  ul.points { list-style: none; display: grid; gap: 13px; }
+  ul.points li {
+    position: relative;
+    padding-left: 24px;
+    font-size: 17.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  ul.points li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 8px;
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+  ul.points li strong { color: #fff; font-weight: 600; }
+  ul.points.compact { gap: 10px; }
+  ul.points.compact li { font-size: 16px; }
+  ul.points.bad li::before { background: var(--danger); }
+
+  .shot {
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    background: #000;
+  }
+  .shot img { display: block; width: 100%; height: auto; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .card h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+  .card p { font-size: 15px; color: var(--text-2); line-height: 1.5; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border: 1px solid var(--border);
+  }
+
+  .mono { font-family: Consolas, "IBM Plex Mono", monospace; }
+
+  .cover {
+    padding: 0;
+    flex-direction: row;
+    background: radial-gradient(1200px 700px at 0% 0%, rgba(61, 143, 136, 0.22), transparent 60%), var(--bg);
+  }
+  .cover::before { width: 0; }
+  .cover-left { flex: 1; padding: 80px 72px; display: flex; flex-direction: column; justify-content: center; }
+  .cover-left img.logo { height: 54px; width: auto; align-self: flex-start; margin-bottom: 44px; }
+  .cover h1 { font-size: 64px; margin-bottom: 18px; }
+  .cover .lead { font-size: 22px; max-width: 620px; }
+  .cover .meta { margin-top: 40px; font-size: 15px; color: var(--muted); }
+  .cover-right {
+    flex: 0 0 520px;
+    display: flex;
+    align-items: center;
+    padding-right: 56px;
+  }
+  .cover-right .shot { transform: perspective(1400px) rotateY(-10deg); }
+
+  .flow { display: flex; align-items: stretch; gap: 0; }
+  .flow-step {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 16px;
+    text-align: center;
+  }
+  .flow-step .n {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .flow-step h3 { font-size: 20px; margin-bottom: 8px; }
+  .flow-step p { font-size: 15px; color: var(--text-2); line-height: 1.4; }
+  .flow.small .flow-step { padding: 18px 14px; }
+  .flow.small .flow-step .n { width: 32px; height: 32px; font-size: 15px; margin-bottom: 8px; }
+  .flow.small .flow-step h3 { font-size: 17px; }
+  .flow.small .flow-step p { font-size: 13.5px; }
+  .flow-arrow {
+    flex: 0 0 32px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent-text);
+    font-size: 22px;
+  }
+
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.cmp th, table.cmp td { padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+  table.cmp th { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  table.cmp td:first-child { color: #fff; font-weight: 600; width: 22%; }
+  table.cmp td.old { color: var(--danger-text); width: 34%; }
+  table.cmp td.new { color: var(--success-text); }
+  table.cmp tr:last-child td { border-bottom: 0; }
+  .cmp-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 6px 8px; width: 100%; }
+
+  .sn-rule { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .sn-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .sn-box .t { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .sn-box .v { font-size: 21px; font-weight: 700; margin: 6px 0 4px; }
+  .sn-box .e { font-size: 17px; color: var(--accent-text); }
+
+  pre.code {
+    background: #0b0e13;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-family: Consolas, "IBM Plex Mono", monospace;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: #cfd6e0;
+    white-space: pre;
+    overflow: hidden;
+  }
+  pre.code .h { color: var(--accent-text); }
+
+  ol.steps { list-style: none; counter-reset: s; display: grid; gap: 14px; }
+  ol.steps li {
+    counter-increment: s;
+    position: relative;
+    padding-left: 46px;
+    font-size: 16.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  ol.steps li::before {
+    content: counter(s);
+    position: absolute; left: 0; top: -2px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--accent-text);
+    font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps li strong { color: #fff; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .stat .v { font-size: 32px; font-weight: 700; }
+  .stat .l { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+  .mod {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+  }
+  .mod .ico {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .mod h3 { font-size: 16px; margin-bottom: 6px; }
+  .mod p { font-size: 13.5px; color: var(--text-2); line-height: 1.4; }
+
+  .agenda { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 48px; margin-top: 28px; }
+  .agenda li {
+    list-style: none;
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 18px;
+    color: var(--text-2);
+  }
+  .agenda li span.n {
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-text);
+    font-weight: 700;
+    font-size: 15px;
+    min-width: 28px;
+  }
+  .agenda li strong { color: #fff; font-weight: 600; }
+
+  .check { list-style: none; display: grid; gap: 10px; }
+  .check li {
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 16px; color: var(--text-2); line-height: 1.4;
+  }
+  .check li::before {
+    content: "✓";
+    flex: 0 0 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-weight: 700;
+    font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+  }
+  .check li strong { color: #fff; }
+
+  .closing {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: radial-gradient(900px 500px at 50% 0%, rgba(61, 143, 136, 0.2), transparent 70%), var(--bg);
+  }
+  .closing img { height: 56px; margin-bottom: 36px; }
+  .closing h1 { font-size: 56px; margin-bottom: 16px; }
+
+  .progress {
+    position: fixed;
+    left: 0; top: 0;
+    height: 3px;
+    background: var(--accent);
+    width: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  @media print {
+    html, body { background: #12151c; height: auto; }
+    .deck { display: block; min-height: 0; }
+    .progress { display: none; }
+    .slide {
+      display: flex !important;
+      transform: none !important;
+      break-after: page;
+      page-break-after: always;
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .footer .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main class="deck" id="deck">
+
+<!-- 1. Capa -->
+<section class="slide cover">
+  <div class="cover-left">
+    <img class="logo" src="img/mtw-logo.png" alt="MTW" />
+    <div class="kicker">Apresentação ao projeto</div>
+    <h1>Serial Hub</h1>
+    <p class="lead">O sistema de rastreabilidade da MTW: cadastro, serial number, etiquetas, movimentação e auditoria — no lugar do SNGenerator.</p>
+    <p class="meta">O que já está pronto · Dezembro de 2026</p>
+  </div>
+  <div class="cover-right">
+    <div class="shot"><img src="img/dashboard.png" alt="Dashboard" /></div>
+  </div>
+</section>
+
+<!-- 2. Agenda -->
+<section class="slide">
+  <div class="kicker">Roteiro</div>
+  <h2>O que vamos mostrar</h2>
+  <p class="lead">Um panorama do sistema, módulo a módulo, e o que já pode entrar em uso.</p>
+  <ol class="agenda">
+    <li><span class="n">01</span><span><strong>Por que</strong> substituir o SNGenerator</span></li>
+    <li><span class="n">02</span><span><strong>Como</strong> o fluxo funciona no dia a dia</span></li>
+    <li><span class="n">03</span><span><strong>Mapa</strong> de tudo o que o sistema faz</span></li>
+    <li><span class="n">04</span><span><strong>Telas</strong> de componentes, etiquetas e saídas</span></li>
+    <li><span class="n">05</span><span><strong>Controle</strong>: perfis, auditoria e segurança</span></li>
+    <li><span class="n">06</span><span><strong>Migração</strong> dos dados e próximos passos</span></li>
+  </ol>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">02</span></div>
+</section>
+
+<!-- 3. Por que -->
+<section class="slide">
+  <div class="kicker">Ponto de partida</div>
+  <h2>Por que substituir o SNGenerator</h2>
+  <p class="lead">O sistema antigo atende o laboratório, mas não dá segurança, histórico nem controle de quem faz o quê.</p>
+  <div class="body v-center">
+    <div class="col">
+      <ul class="points bad">
+        <li><strong>Senha na URL</strong> no login — qualquer histórico do navegador guarda o acesso.</li>
+        <li><strong>Serial gerado no navegador</strong>, sem garantia de que não se repete.</li>
+        <li><strong>Sem histórico:</strong> não dá para saber quem alterou, vendeu ou excluiu uma peça.</li>
+        <li><strong>Operações aberta/fechada</strong> confusas e muitos cliques para vincular peças.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <ul class="points bad">
+        <li><strong>Tabelas pesadas</strong>, carregando milhares de linhas de uma vez.</li>
+        <li><strong>Dois serviços</strong> (portas 80 e 85), mais difíceis de manter.</li>
+        <li><strong>Sem responsável nem custo</strong> no cadastro da peça.</li>
+        <li><strong>Nome e versão misturados</strong> no mesmo campo (<span class="mono">CPU_V1.2</span>).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">03</span></div>
+</section>
+
+<!-- 4. Fluxo -->
+<section class="slide">
+  <div class="kicker">Visão geral</div>
+  <h2>Como o Serial Hub funciona</h2>
+  <p class="lead">Um fluxo único: da peça nova até a saída, com tudo registrado.</p>
+  <div class="body" style="flex-direction:column; justify-content:center;">
+    <div class="flow">
+      <div class="flow-step"><div class="n">1</div><h3>Cadastrar</h3><p>Uma peça ou lote de até 500</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="n">2</div><h3>SN automático</h3><p>Único, gerado no servidor</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="n">3</div><h3>Etiquetar</h3><p>CSV pronto para o BarTender</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="n">4</div><h3>Movimentar</h3><p>Venda, locação, descarte…</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="n">5</div><h3>Rastrear</h3><p>Histórico e auditoria</p></div>
+    </div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">04</span></div>
+</section>
+
+<!-- 5. Comparativo -->
+<section class="slide">
+  <div class="kicker">Comparativo</div>
+  <h2>SNGenerator × Serial Hub</h2>
+  <div class="body" style="margin-top:16px">
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <thead><tr><th>Ponto</th><th>Antes</th><th>Agora</th></tr></thead>
+        <tbody>
+          <tr><td>Login</td><td class="old">Senha na URL</td><td class="new">Envio oculto e sessão protegida</td></tr>
+          <tr><td>Permissões</td><td class="old">Não existem</td><td class="new">Admin, operador e visualizador</td></tr>
+          <tr><td>Serial number</td><td class="old">No navegador, pode repetir</td><td class="new">No servidor, nunca repete</td></tr>
+          <tr><td>Cadastro</td><td class="old">Um por vez ou planilha</td><td class="new">Unitário ou lote de até 500</td></tr>
+          <tr><td>Edição e exclusão</td><td class="old">Item por item</td><td class="new">Individual ou em lote</td></tr>
+          <tr><td>Movimentações</td><td class="old">Aberta / fechada</td><td class="new">Rascunho → confirmar → status muda</td></tr>
+          <tr><td>Histórico</td><td class="old">Não tem</td><td class="new">Status e alterações campo a campo</td></tr>
+          <tr><td>Auditoria</td><td class="old">Não tem</td><td class="new">Quem, quando, IP e o que mudou</td></tr>
+          <tr><td>Operação</td><td class="old">Dois serviços</td><td class="new">Um sistema, na porta 8080</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">05</span></div>
+</section>
+
+<!-- 6. Mapa de funções -->
+<section class="slide">
+  <div class="kicker">O sistema hoje</div>
+  <h2>Tudo o que o Serial Hub faz</h2>
+  <p class="lead">Cinco módulos, um login, um endereço: <span class="mono">http://localhost:8080</span></p>
+  <div class="body stack">
+    <div class="grid-5">
+      <div class="mod"><div class="ico">1</div><h3>Dashboard</h3><p>Totais de peças, estoque, rascunhos e últimas movimentações.</p></div>
+      <div class="mod"><div class="ico">2</div><h3>Componentes</h3><p>Cadastro, busca, ficha, lote, edição em massa e exportação CSV.</p></div>
+      <div class="mod"><div class="ico">3</div><h3>Movimentações</h3><p>Venda, locação, estoque, SP, descarte e protótipo.</p></div>
+      <div class="mod"><div class="ico">4</div><h3>Usuários</h3><p>Admin cria acessos com perfil admin, operador ou visualizador.</p></div>
+      <div class="mod"><div class="ico">5</div><h3>Auditoria</h3><p>Quem fez o quê, com filtros, período e exportação.</p></div>
+    </div>
+    <div class="grid-3">
+      <div class="card"><h3>Serial no servidor</h3><p>Hardware 7 caracteres · software 10. Único, conferido no banco.</p></div>
+      <div class="card"><h3>Etiquetas BarTender</h3><p>O mesmo CSV do sistema antigo. Abre no template e imprime.</p></div>
+      <div class="card"><h3>Dados do legado</h3><p>Importação automática das peças do SNGenerator, com nome e versão separados.</p></div>
+    </div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">06</span></div>
+</section>
+
+<!-- 7. Dashboard -->
+<section class="slide">
+  <div class="kicker">Tela inicial</div>
+  <h2>Dashboard</h2>
+  <div class="body">
+    <div class="col-narrow">
+      <ul class="points">
+        <li><strong>Componentes ativos</strong> no sistema.</li>
+        <li><strong>Quantos estão em estoque</strong> agora.</li>
+        <li><strong>Rascunhos</strong> de movimentação aguardando confirmação.</li>
+        <li><strong>Últimas movimentações</strong> com tipo, status e data.</li>
+        <li>Atalhos para <strong>novo componente</strong> e <strong>nova movimentação</strong>.</li>
+      </ul>
+    </div>
+    <div class="col"><div class="shot"><img src="img/dashboard.png" alt="Dashboard" /></div></div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">07</span></div>
+</section>
+
+<!-- 8. Cadastro e SN -->
+<section class="slide">
+  <div class="kicker">Componentes</div>
+  <h2>Cadastro e serial number</h2>
+  <div class="body">
+    <div class="col-narrow">
+      <ul class="points compact">
+        <li><strong>Unitário</strong> ou <strong>lote</strong> de 1 a 500 peças — cada uma sai com o próprio SN.</li>
+        <li>Campos: nome, <strong>versão</strong>, tipo, código, NCM, status, <strong>responsável</strong>, <strong>custo</strong> e observações.</li>
+        <li>O SN é gerado no <strong>servidor</strong> e conferido no banco: <strong>nunca se repete</strong>.</li>
+      </ul>
+      <div class="sn-rule">
+        <div class="sn-box"><div class="t">Hardware</div><div class="v">7 caracteres</div><div class="e mono">Mg6BYYN</div></div>
+        <div class="sn-box"><div class="t">Software</div><div class="v">10 caracteres</div><div class="e mono">3cJfdgoU4I</div></div>
+      </div>
+    </div>
+    <div class="col"><div class="shot"><img src="img/lote.png" alt="Cadastro em lote" /></div></div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">08</span></div>
+</section>
+
+<!-- 9. Lista e lote -->
+<section class="slide">
+  <div class="kicker">Componentes</div>
+  <h2>Lista, busca e ações em lote</h2>
+  <div class="body">
+    <div class="col-narrow">
+      <ul class="points compact">
+        <li><strong>Busca</strong> por nome, versão, SN, código ou responsável, e <strong>filtro por status</strong>.</li>
+        <li>Paginação no servidor: a tela não trava com milhares de peças.</li>
+        <li>Em cada linha: <strong>etiqueta</strong>, <strong>editar</strong> e <strong>excluir</strong>, com confirmação.</li>
+        <li><strong>Selecionar vários</strong>: editar, excluir ou gerar etiquetas de uma vez.</li>
+        <li>Na edição em lote, <strong>só os campos preenchidos mudam</strong>.</li>
+        <li>Excluir <strong>não apaga</strong>: a peça some da lista e o histórico fica.</li>
+      </ul>
+    </div>
+    <div class="col"><div class="shot"><img src="img/selecao.png" alt="Seleção em lote" /></div></div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">09</span></div>
+</section>
+
+<!-- 10. Ficha -->
+<section class="slide">
+  <div class="kicker">Componentes</div>
+  <h2>Ficha da peça e histórico</h2>
+  <div class="body">
+    <div class="col-narrow">
+      <ul class="points">
+        <li>Todos os dados da peça em <strong>uma tela</strong>.</li>
+        <li><strong>Histórico de status</strong>: cada mudança, com data, usuário e movimentação.</li>
+        <li><strong>Alterações</strong>: quem mudou o quê, valor <strong>antes → depois</strong>.</li>
+        <li>Botões para <strong>etiqueta</strong>, <strong>editar</strong> e <strong>excluir</strong>.</li>
+      </ul>
+    </div>
+    <div class="col"><div class="shot"><img src="img/ficha.png" alt="Ficha do componente" /></div></div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">10</span></div>
+</section>
+
+<!-- 11. BarTender -->
+<section class="slide">
+  <div class="kicker">Etiquetas</div>
+  <h2>Integração com o BarTender</h2>
+  <p class="lead">O arquivo sai no formato que o BarTender já aceita. Basta abrir no template e imprimir.</p>
+  <div class="body">
+    <div class="col">
+      <pre class="code"><span class="h">id,nome,serialNumber,ncm,codigo,status,dateTime,operacao</span>
+2793,XB_V3_2,HwY6vaQ,90309090,TM0224,estoque,21/01/2026,
+2794,XB_V3_2,AZVEXN8,90309090,TM0224,estoque,21/01/2026,
+2795,XB_V3_2,Mql8YrU,90309090,TM0224,estoque,21/01/2026,</pre>
+      <p style="margin-top:12px;font-size:14.5px;color:var(--muted)">Arquivo: <span class="mono" style="color:var(--text-2)">TMDev XB V3_2 gerado.csv</span> — o mesmo padrão do sistema antigo.</p>
+      <div class="flow small" style="margin-top:28px">
+        <div class="flow-step"><div class="n">1</div><h3>Gerar</h3><p>Etiqueta (BarTender) no Serial Hub</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="n">2</div><h3>Abrir</h3><p>CSV no template do BarTender</p></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="n">3</div><h3>Imprimir</h3><p>Uma etiqueta por SN</p></div>
+      </div>
+    </div>
+    <div class="col-narrow">
+      <div class="card">
+        <h3>Onde gerar</h3>
+        <ul class="points compact" style="margin-top:10px">
+          <li>Na <strong>ficha</strong> da peça</li>
+          <li>Logo após <strong>cadastrar</strong></li>
+          <li>Logo após um <strong>lote</strong>: todas de uma vez</li>
+          <li>Na <strong>lista</strong>, por linha ou seleção</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">11</span></div>
+</section>
+
+<!-- 12. Movimentações -->
+<section class="slide">
+  <div class="kicker">Movimentações</div>
+  <h2>Saídas com rascunho e confirmação</h2>
+  <div class="body">
+    <div class="col-narrow">
+      <ol class="steps">
+        <li><strong>Criar</strong> com tipo, descrição e NF. Nasce como rascunho.</li>
+        <li><strong>Adicionar peças</strong>: colar vários SNs ou escolher na lista.</li>
+        <li><strong>Confirmar</strong>: o status de todas as peças muda de uma vez.</li>
+        <li>Ou <strong>cancelar</strong> o rascunho, sem alterar nenhuma peça.</li>
+      </ol>
+      <div class="tag-row">
+        <span class="pill">Venda → vendido</span>
+        <span class="pill">Locação → locado</span>
+        <span class="pill">Estoque / SP → estoque</span>
+        <span class="pill">Descarte → descartado</span>
+        <span class="pill">Protótipo → prototipo</span>
+      </div>
+    </div>
+    <div class="col"><div class="shot"><img src="img/movimentacao.png" alt="Movimentação" /></div></div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">12</span></div>
+</section>
+
+<!-- 13. Perfis -->
+<section class="slide">
+  <div class="kicker">Acesso</div>
+  <h2>Perfis, usuários e segurança</h2>
+  <div class="body stack">
+    <div class="grid-3">
+      <div class="card"><span class="pill">Admin</span><h3 style="margin-top:12px">Controle total</h3><p>Tudo do operador, além de criar usuários e consultar a auditoria.</p></div>
+      <div class="card"><span class="pill">Operador</span><h3 style="margin-top:12px">Dia a dia</h3><p>Cadastra, edita, exclui, gera etiquetas e confirma movimentações.</p></div>
+      <div class="card"><span class="pill">Visualizador</span><h3 style="margin-top:12px">Consulta</h3><p>Vê peças, fichas e movimentações, e baixa etiquetas. Não altera nada.</p></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h3>Login protegido</h3><p>Senha criptografada. Sessão em cookie HTTP-only, válida por 12 horas. Tentativas recusadas entram na auditoria.</p></div>
+      <div class="card"><h3>Nada se perde</h3><p>Peças excluídas continuam no banco. Toda ação fica registrada: quem, quando, de onde e o que mudou.</p></div>
+    </div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">13</span></div>
+</section>
+
+<!-- 14. Auditoria -->
+<section class="slide">
+  <div class="kicker">Controle</div>
+  <h2>Auditoria: quem fez o quê e quando</h2>
+  <div class="body">
+    <div class="col-narrow">
+      <ul class="points compact">
+        <li>Registra <strong>toda ação</strong> com usuário, data, hora e IP.</li>
+        <li><strong>Edições</strong> mostram o valor antes → depois.</li>
+        <li><strong>Movimentações</strong> e <strong>lotes</strong> guardam os SNs envolvidos.</li>
+        <li>Inclui <strong>logins</strong> e <strong>tentativas recusadas</strong>.</li>
+        <li><strong>Filtros</strong> por texto, usuário, área e período.</li>
+        <li><strong>Exportação CSV</strong> para conferência externa.</li>
+      </ul>
+    </div>
+    <div class="col"><div class="shot"><img src="img/auditoria.png" alt="Auditoria" /></div></div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">14</span></div>
+</section>
+
+<!-- 15. Migração -->
+<section class="slide">
+  <div class="kicker">Transição</div>
+  <h2>Migração do sistema antigo</h2>
+  <p class="lead">As peças do SNGenerator entram no Serial Hub já no formato novo.</p>
+  <div class="body stack">
+    <div class="stat-row">
+      <div class="stat"><div class="v">1.669</div><div class="l">peças no sistema antigo</div></div>
+      <div class="stat"><div class="v">1.410</div><div class="l">em estoque (incl. Estoque2M)</div></div>
+      <div class="stat"><div class="v">242</div><div class="l">vendidas</div></div>
+      <div class="stat"><div class="v">17</div><div class="l">descartadas</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h3>Nome e versão separados</h3><p><span class="mono">XB_V3_2</span> vira nome <strong>XB</strong> e versão <strong>3.2</strong>. O mesmo vale para <span class="mono">CPU_V1.2</span>, <span class="mono">XB V2_9</span> e outros.</p></div>
+      <div class="card"><h3>Status padronizados</h3><p><span class="mono">Estoque2M</span>, <span class="mono">Vendido</span> e demais status antigos passam para estoque, vendido, locado, descartado ou protótipo.</p></div>
+    </div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">15</span></div>
+</section>
+
+<!-- 16. Pronto + próximos -->
+<section class="slide">
+  <div class="kicker">Situação</div>
+  <h2>Pronto hoje e o que vem depois</h2>
+  <div class="body" style="align-items:stretch">
+    <div class="col card">
+      <span class="pill">Já entrega</span>
+      <ul class="check" style="margin-top:18px">
+        <li><strong>Login e três perfis</strong> de acesso</li>
+        <li><strong>Cadastro unitário e em lote</strong> com SN único</li>
+        <li><strong>Ficha, busca, edição e exclusão</strong> (inclusive em massa)</li>
+        <li><strong>Etiquetas BarTender</strong> e exportação CSV</li>
+        <li><strong>Movimentações</strong> com rascunho e confirmação</li>
+        <li><strong>Auditoria completa</strong> e histórico por peça</li>
+        <li><strong>Importação</strong> do SNGenerator</li>
+        <li><strong>41 testes automáticos</strong> cobrindo o fluxo</li>
+      </ul>
+    </div>
+    <div class="col card">
+      <span class="pill">Antes de produção</span>
+      <ul class="points" style="margin-top:18px">
+        <li>Trocar senha inicial e definir a chave de segurança.</li>
+        <li>Importar e conferir os dados reais.</li>
+        <li>Instalar como serviço do Windows, com backup diário.</li>
+      </ul>
+      <span class="pill" style="margin-top:22px">Evoluções</span>
+      <ul class="points" style="margin-top:18px">
+        <li>Editar movimentação e tirar item do rascunho.</li>
+        <li>Avisar quando um SN colado não existe.</li>
+        <li>Relatórios por responsável, custo e período.</li>
+        <li>Leitura de etiqueta por código de barras.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><img src="img/mtw-logo.png" alt="" /><span class="hint">← → navegar · F tela cheia</span><span class="pg">16</span></div>
+</section>
+
+<!-- 17. Encerramento -->
+<section class="slide closing">
+  <img src="img/mtw-logo.png" alt="MTW" />
+  <h1>Obrigado</h1>
+  <p class="lead" style="margin:0 auto">Serial Hub · do serial ao estoque, com controle total.</p>
+  <p style="margin-top:28px;font-size:16px;color:var(--muted)">Dúvidas, prioridade de produção e sugestões</p>
+</section>
+
+</main>
+
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  const progress = document.getElementById("progress");
+  const deck = document.getElementById("deck");
+  let index = 0;
+
+  function scale() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    slides.forEach((el) => { el.style.transform = "scale(" + s + ")"; });
+  }
+
+  function show(n) {
+    index = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, i) => el.classList.toggle("active", i === index));
+    progress.style.width = ((index + 1) / slides.length * 100) + "%";
+    if (location.hash !== "#" + (index + 1)) {
+      history.replaceState(null, "", "#" + (index + 1));
+    }
+    scale();
+  }
+
+  function fromHash() {
+    const n = parseInt(location.hash.replace("#", ""), 10);
+    return Number.isFinite(n) ? n - 1 : 0;
+  }
+
+  const only = new URLSearchParams(location.search).get("s");
+  if (only) {
+    show(Number(only) - 1);
+  } else {
+    show(fromHash());
+  }
+
+  window.addEventListener("hashchange", () => show(fromHash()));
+  window.addEventListener("resize", scale);
+  scale();
+
+  function next() { show(index + 1); }
+  function prev() { show(index - 1); }
+
+  document.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) {
+      e.preventDefault(); next();
+    } else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) {
+      e.preventDefault(); prev();
+    } else if (e.key === "Home") {
+      e.preventDefault(); show(0);
+    } else if (e.key === "End") {
+      e.preventDefault(); show(slides.length - 1);
+    } else if (e.key === "f" || e.key === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    const x = e.clientX / window.innerWidth;
+    if (x > 0.22) next();
+    else prev();
+  });
+</script>
+</body>
+</html>

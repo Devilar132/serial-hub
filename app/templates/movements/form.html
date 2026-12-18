@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% block title %}Nova movimentação — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/movements">Movimentações</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">Nova</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Nova movimentação</h1>
+    <p class="page-subtitle">Começa em rascunho — vincule componentes e confirme quando estiver pronto.</p>
+  </div>
+  <a class="btn btn-secondary" href="/movements">{{ i('arrow-left', 'btn-ico') }} Voltar</a>
+</div>
+
+<div class="form-page">
+  <div class="card form-panel">
+    <p class="section-label">{{ i('truck') }} Dados da operação</p>
+    <form method="post" class="form-stack form-grid">
+      <div class="field">
+        <label for="movement_type">Tipo</label>
+        <select id="movement_type" name="movement_type" required>
+          {% for t in MovementType %}
+          <option value="{{ t.value }}">{{ t.value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="invoice">Nota fiscal</label>
+        <input id="invoice" name="invoice" placeholder="Número ou S/N" />
+      </div>
+      <div class="field field-span-all">
+        <label for="description">Descrição</label>
+        <input id="description" name="description" required placeholder="Resumo da operação" />
+      </div>
+      <div class="field field-span-all">
+        <label for="notes">Observação</label>
+        <textarea id="notes" name="notes" placeholder="Detalhes internos, lote, projeto…"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn">{{ i('file-text', 'btn-ico') }} Criar rascunho</button>
+      </div>
+    </form>
+  </div>
+  <aside class="card form-hints">
+    <p class="section-label">{{ i('activity') }} Fluxo</p>
+    <ul>
+      <li><strong>Rascunho</strong> — vincule SNs antes de confirmar.</li>
+      <li><strong>Confirmação</strong> — atualiza status e registra histórico.</li>
+      <li>Cancelar descarta o rascunho sem alterar peças.</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

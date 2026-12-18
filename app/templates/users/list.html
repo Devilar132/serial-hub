@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% block title %}Usuários — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/dashboard">Dashboard</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">Usuários</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Usuários</h1>
+    <p class="page-subtitle">Gerencie acessos admin, operador e somente leitura.</p>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card card-flush">
+    <div class="card-title-row">
+      {{ i('users') }}
+      <h2 class="card-header" style="margin:0">Equipe</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Login</th><th>Nome</th><th>Perfil</th></tr></thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.name }}</td>
+            <td><span class="role-pill">{{ u.role.value }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <p class="section-label">{{ i('plus') }} Novo usuário</p>
+    <form method="post" class="form-stack">
+      <div class="field"><label>Nome completo</label><input name="name" required /></div>
+      <div class="field"><label>Login</label><input name="username" required autocomplete="off" /></div>
+      <div class="field"><label>Senha (mín. 4)</label><input name="password" type="password" required minlength="4" /></div>
+      <div class="field">
+        <label>Perfil</label>
+        <select name="role">
+          {% for r in UserRole %}
+          <option value="{{ r.value }}">{{ r.value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn">{{ i('check-circle', 'btn-ico') }} Criar usuário</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

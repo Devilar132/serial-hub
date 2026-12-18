@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% block title %}Componentes — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/dashboard">Dashboard</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">Componentes</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Componentes</h1>
+    <p class="page-subtitle">Use <strong>Ações</strong> (lápis / lixeira) em cada linha. Para vários de uma vez, clique em <strong>Selecionar vários</strong>.</p>
+  </div>
+  <div class="toolbar">
+    {% if user.role.value != 'viewer' %}
+    <a class="btn" href="/components/new">{{ i('plus', 'btn-ico') }} Unitário</a>
+    <a class="btn" href="/components/batch">{{ i('layers', 'btn-ico') }} Lote</a>
+    <button type="button" class="btn btn-secondary" id="enable-selection">{{ i('layers', 'btn-ico') }} Selecionar vários</button>
+    {% endif %}
+    <a class="btn btn-secondary" href="/components/export.csv">{{ i('download', 'btn-ico') }} Exportar</a>
+  </div>
+</div>
+
+{% if batch_ok %}
+<div class="flash flash-success">
+  {{ i('check-circle', 'alert-ico') }}
+  <span><strong>{{ batch_ok }} componente(s)</strong> criados em lote com serial numbers únicos.</span>
+  {% if batch_ids %}
+  <a class="btn btn-sm flash-action" href="/components/labels?ids={{ batch_ids }}">{{ i('printer', 'btn-ico') }} Etiquetas do lote (BarTender)</a>
+  {% endif %}
+</div>
+{% endif %}
+{% if updated %}
+<div class="flash flash-success">{{ i('check-circle', 'alert-ico') }} Componente atualizado.</div>
+{% endif %}
+{% if deleted %}
+<div class="flash flash-success">{{ i('check-circle', 'alert-ico') }} Componente excluído.</div>
+{% endif %}
+{% if bulk_updated %}
+<div class="flash flash-success">{{ i('check-circle', 'alert-ico') }} <strong>{{ bulk_updated }}</strong> componente(s) atualizado(s) em lote.</div>
+{% endif %}
+{% if bulk_deleted %}
+<div class="flash flash-success">{{ i('check-circle', 'alert-ico') }} <strong>{{ bulk_deleted }}</strong> componente(s) excluído(s).</div>
+{% endif %}
+
+<div class="card">
+  <p class="section-label">{{ i('search') }} Busca e filtros</p>
+  <form method="get" class="inline filter-bar">
+    <input class="input-search" name="q" value="{{ q }}" placeholder="Nome, SN, código ou responsável…" />
+    <select name="status">
+      <option value="">Todos status</option>
+      {% for s in ComponentStatus %}
+      <option value="{{ s.value }}" {% if status == s.value %}selected{% endif %}>{{ s.value }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">{{ i('filter', 'btn-ico') }} Filtrar</button>
+  </form>
+</div>
+
+{% if user.role.value != 'viewer' %}
+<form id="components-bulk-form" method="post" action="/components/bulk-delete" class="visually-hidden-form" aria-hidden="true" tabindex="-1"></form>
+<div class="selection-panel" id="selection-panel" aria-hidden="true">
+  <span class="selection-panel-msg" id="selection-msg"></span>
+  <div class="selection-panel-actions" id="selection-actions" hidden>
+    <button type="submit" class="btn btn-secondary" form="components-bulk-form" formaction="/components/bulk-edit" formmethod="get">
+      {{ i('pencil', 'btn-ico') }} Editar em lote
+    </button>
+    <button type="submit" class="btn btn-secondary" form="components-bulk-form" formaction="/components/labels" formmethod="get">
+      {{ i('printer', 'btn-ico') }} Etiquetas (BarTender)
+    </button>
+    <button type="submit" class="btn btn-danger btn-sm" form="components-bulk-form" formaction="/components/bulk-delete" formmethod="post"
+      data-confirm="Excluir os componentes selecionados? Eles saem da lista, mas o histórico permanece no banco."
+      data-confirm-title="Excluir em lote"
+      data-confirm-danger
+      data-confirm-ok="Excluir">
+      {{ i('trash', 'btn-ico') }} Excluir selecionados
+    </button>
+  </div>
+  <button type="button" class="btn btn-secondary btn-sm" id="selection-cancel">{{ i('x-circle', 'btn-ico') }} Cancelar</button>
+</div>
+{% endif %}
+
+<div class="card card-flush">
+    <div class="table-wrap" id="components-table">
+      <table>
+        <thead>
+          <tr>
+            {% if user.role.value != 'viewer' %}
+            <th class="col-check"><input type="checkbox" id="select-all" title="Selecionar para ações em lote (2 ou mais)" aria-label="Selecionar página para lote" /></th>
+            {% endif %}
+            <th>Nome</th>
+            <th>Versão</th>
+            <th>Código</th>
+            <th>Serial Number</th>
+            <th>NCM</th>
+            <th>Responsável</th>
+            <th>Custo</th>
+            <th>Status</th>
+            {% if user.role.value != 'viewer' %}<th class="col-actions">Ações</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in items %}
+          <tr>
+            {% if user.role.value != 'viewer' %}
+            <td class="col-check"><input type="checkbox" form="components-bulk-form" name="component_ids" value="{{ c.id }}" class="row-check" /></td>
+            {% endif %}
+            <td><a href="/components/{{ c.id }}">{{ c.name }}</a></td>
+            <td><span class="version-badge">{{ format_version_label(c.version) }}</span></td>
+            <td>{{ c.product_code }}</td>
+            <td><a href="/components/{{ c.id }}"><span class="sn-chip">{{ c.serial_number }}</span></a></td>
+            <td>{{ c.ncm }}</td>
+            <td class="muted">{{ c.material_responsible or '—' }}</td>
+            <td>{{ format_cost(c.cost) }}</td>
+            <td><span class="badge badge-{{ c.status.value }}">{{ c.status.value }}</span></td>
+            {% if user.role.value != 'viewer' %}
+            <td class="col-actions">
+              <div class="table-actions">
+                <a class="table-action" href="/components/labels?ids={{ c.id }}" title="Etiqueta (CSV para o BarTender)">{{ i('printer') }}</a>
+                <a class="table-action" href="/components/{{ c.id }}/edit" title="Editar">{{ i('pencil') }}</a>
+                <form method="post" action="/components/{{ c.id }}/delete" class="table-action-form"
+                  data-confirm="Excluir este componente? Ele deixa de aparecer na lista."
+                  data-confirm-title="Excluir"
+                  data-confirm-danger
+                  data-confirm-ok="Excluir">
+                  <button type="submit" class="table-action table-action--danger" title="Excluir">{{ i('trash') }}</button>
+                </form>
+              </div>
+            </td>
+            {% endif %}
+          </tr>
+          {% else %}
+          <tr><td colspan="{% if user.role.value != 'viewer' %}10{% else %}8{% endif %}"><div class="empty-state">{{ i('package', 'empty-ico') }}<br/>Nenhum componente. Use <strong>Unitário</strong> ou <strong>Lote</strong> acima.</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+</div>
+
+<div class="pagination">
+  <span class="muted">{{ total }} registro(s)</span>
+  {% if page > 1 %}
+  <a href="?q={{ q }}&status={{ status }}&page={{ page - 1 }}">← Anterior</a>
+  {% endif %}
+  <span>Página {{ page }} / {{ pages }}</span>
+  {% if page < pages %}
+  <a href="?q={{ q }}&status={{ status }}&page={{ page + 1 }}">Próxima →</a>
+  {% endif %}
+</div>
+
+{% if user.role.value != 'viewer' %}
+<script>
+(function () {
+  var panel = document.getElementById('selection-panel');
+  var msgEl = document.getElementById('selection-msg');
+  var actionsEl = document.getElementById('selection-actions');
+  var enableBtn = document.getElementById('enable-selection');
+  var cancelBtn = document.getElementById('selection-cancel');
+  var selectAll = document.getElementById('select-all');
+  var tableRoot = document.getElementById('components-table');
+  if (!panel || !tableRoot || !enableBtn) return;
+
+  function checks() {
+    return tableRoot.querySelectorAll('.row-check');
+  }
+
+  function selectionMode() {
+    return tableRoot.classList.contains('is-selection-mode');
+  }
+
+  function setSelectionMode(on) {
+    tableRoot.classList.toggle('is-selection-mode', on);
+    enableBtn.hidden = on;
+    panel.classList.toggle('is-active', on);
+    panel.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if (!on) {
+      checks().forEach(function (cb) { cb.checked = false; });
+      if (selectAll) {
+        selectAll.checked = false;
+        selectAll.indeterminate = false;
+      }
+    }
+    sync();
+  }
+
+  function sync() {
+    if (!selectionMode()) return;
+    var n = tableRoot.querySelectorAll('.row-check:checked').length;
+    var ready = n >= 2;
+    actionsEl.hidden = !ready;
+    msgEl.textContent = ready
+      ? n + ' selecionados'
+      : 'Marque pelo menos 2 itens para editar ou excluir em lote';
+    if (selectAll) {
+      var all = checks();
+      selectAll.checked = all.length > 0 && n === all.length;
+      selectAll.indeterminate = n > 0 && n < all.length;
+    }
+  }
+
+  enableBtn.addEventListener('click', function () { setSelectionMode(true); });
+  cancelBtn.addEventListener('click', function () { setSelectionMode(false); });
+
+  tableRoot.addEventListener('change', function (e) {
+    if (e.target.classList.contains('row-check') || e.target.id === 'select-all') sync();
+  });
+
+  if (selectAll) {
+    selectAll.addEventListener('change', function () {
+      checks().forEach(function (cb) { cb.checked = selectAll.checked; });
+      sync();
+    });
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

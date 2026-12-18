@@ -1,0 +1,32 @@
+{% macro audit_details(raw, parse_details) %}
+{% set d = parse_details(raw) %}
+{% set changes = d.get('changes') or [] %}
+{% set sns = d.get('items') or [] %}
+{% if changes %}
+<ul class="audit-changes">
+  {% for c in changes %}
+  <li>
+    <span class="audit-field">{{ c.get('field') }}</span>
+    <span class="audit-from">{{ c.get('from') }}</span>
+    <span class="audit-arrow" aria-hidden="true">→</span>
+    <span class="audit-to">{{ c.get('to') }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% if sns %}
+{% if sns|length <= 6 %}
+<div class="audit-sns">
+  {% for sn in sns %}<span class="sn-chip">{{ sn }}</span>{% endfor %}
+</div>
+{% else %}
+<details class="audit-more">
+  <summary>{{ sns|length }} serial numbers</summary>
+  <div class="audit-sns">
+    {% for sn in sns %}<span class="sn-chip">{{ sn }}</span>{% endfor %}
+  </div>
+</details>
+{% endif %}
+{% endif %}
+{% if not changes and not sns %}<span class="muted">—</span>{% endif %}
+{% endmacro %}

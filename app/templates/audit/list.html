@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% from 'macros/audit.html' import audit_details %}
+{% block title %}Auditoria — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/dashboard">Dashboard</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">Auditoria</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Auditoria</h1>
+    <p class="page-subtitle">Quem fez o quê e quando: cadastros, edições, exclusões, movimentações e acessos.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-secondary" href="/audit/export.csv{% if filter_query %}?{{ filter_query }}{% endif %}">{{ i('download', 'btn-ico') }} Exportar</a>
+  </div>
+</div>
+
+<div class="card">
+  <p class="section-label">{{ i('search') }} Busca e filtros</p>
+  <form method="get" class="inline filter-bar audit-filters">
+    <input class="input-search" name="q" value="{{ filters.q }}" placeholder="SN, nome, NF, usuário ou IP…" />
+    <select name="user_id" aria-label="Usuário">
+      <option value="">Todos os usuários</option>
+      {% for u in users %}
+      <option value="{{ u.id }}" {% if filters.user_id == u.id|string %}selected{% endif %}>{{ u.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="group" aria-label="Área">
+      <option value="">Todas as áreas</option>
+      {% for key, label in action_groups.items() %}
+      <option value="{{ key }}" {% if filters.group == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label class="audit-date">De <input type="date" name="date_from" value="{{ filters.date_from }}" /></label>
+    <label class="audit-date">Até <input type="date" name="date_to" value="{{ filters.date_to }}" /></label>
+    <button type="submit" class="btn btn-secondary">{{ i('filter', 'btn-ico') }} Filtrar</button>
+    {% if filter_query %}<a class="btn btn-secondary" href="/audit">Limpar</a>{% endif %}
+  </form>
+</div>
+
+<div class="card card-flush">
+  <div class="table-wrap">
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th>Quando</th>
+          <th>Usuário</th>
+          <th>Ação</th>
+          <th>Registro</th>
+          <th>O que mudou</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td class="muted nowrap">{{ format_dt(e.created_at, '%d/%m/%Y %H:%M:%S') }}</td>
+          <td class="nowrap">
+            {{ e.user.name if e.user else (e.username or '—') }}
+            {% if e.ip %}<div class="audit-ip">{{ e.ip }}</div>{% endif %}
+          </td>
+          <td><span class="audit-badge audit-badge-{{ action_tone(e.action) }}">{{ action_label(e.action) }}</span></td>
+          <td>
+            {% if e.entity_type == 'component' and e.entity_id in linkable_components %}
+            <a href="/components/{{ e.entity_id }}">{{ e.summary }}</a>
+            {% elif e.entity_type == 'movement' and e.entity_id %}
+            <a href="/movements/{{ e.entity_id }}">{{ e.summary }}</a>
+            {% else %}
+            {{ e.summary }}
+            {% endif %}
+          </td>
+          <td>{{ audit_details(e.details, parse_details) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5"><div class="empty-state">{{ i('shield', 'empty-ico') }}<br/>Nenhum registro encontrado.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="pagination">
+  {% if page > 1 %}<a href="?{{ filter_query }}{% if filter_query %}&{% endif %}page={{ page - 1 }}">← Anterior</a>{% endif %}
+  <span class="muted">Página {{ page }} / {{ pages }} · {{ total }} registro(s)</span>
+  {% if page < pages %}<a href="?{{ filter_query }}{% if filter_query %}&{% endif %}page={{ page + 1 }}">Próxima →</a>{% endif %}
+</div>
+{% endblock %}

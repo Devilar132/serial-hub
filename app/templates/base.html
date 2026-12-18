@@ -1,0 +1,100 @@
+{% from 'macros/icons.html' import i %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#12151c" />
+  <title>{% block title %}Serial Hub{% endblock %}</title>
+  <link rel="stylesheet" href="/static/styles.css?v=14" />
+  <script src="/static/app.js?v=1" defer></script>
+  <link rel="icon" href="/static/mtw-logo.png" type="image/png" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="/dashboard" class="brand brand-link">
+        <img src="/static/mtw-logo.png" alt="MTW" class="brand-logo" width="132" height="40" />
+        <span class="brand-product">
+          {{ i('hash', 'brand-product-ico') }}
+          Serial Hub
+        </span>
+      </a>
+
+      <p class="nav-section">{{ i('layout', 'nav-section-ico') }} Navegação</p>
+      <nav>
+        <a href="/dashboard" class="nav-link {% if request.url.path == '/dashboard' %}active{% endif %}">
+          {{ i('layout') }}
+          <span>Dashboard</span>
+        </a>
+        <a href="/components" class="nav-link {% if request.url.path.startswith('/components') %}active{% endif %}">
+          {{ i('package') }}
+          <span>Componentes</span>
+        </a>
+        <a href="/movements" class="nav-link {% if request.url.path.startswith('/movements') %}active{% endif %}">
+          {{ i('truck') }}
+          <span>Movimentações</span>
+        </a>
+        {% if user and user.role.value == 'admin' %}
+        <a href="/users" class="nav-link {% if request.url.path.startswith('/users') %}active{% endif %}">
+          {{ i('users') }}
+          <span>Usuários</span>
+        </a>
+        <a href="/audit" class="nav-link {% if request.url.path.startswith('/audit') %}active{% endif %}">
+          {{ i('shield') }}
+          <span>Auditoria</span>
+        </a>
+        {% endif %}
+      </nav>
+
+      {% if user %}
+      <div class="user-panel">
+        <div class="user-panel-top">
+          <div class="user-avatar" aria-hidden="true">{{ user.name[0]|upper }}</div>
+          <div class="user-meta">
+            <strong>{{ user.name }}</strong>
+            <span class="role-pill">{{ user.role.value }}</span>
+          </div>
+        </div>
+        <form action="/logout" method="post">
+          <button type="submit" class="btn btn-secondary btn-block btn-sm">
+            {{ i('logout', 'btn-ico') }} Sair
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          {% block breadcrumb %}
+          <span class="topbar-kicker">MTW · Serial Hub</span>
+          {% endblock %}
+        </div>
+      </header>
+
+      <main class="main page-enter">
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="app-footer">
+        <img src="/static/mtw-logo.png" alt="" class="footer-logo" width="72" height="22" aria-hidden="true" />
+        <span>Serial Hub · Rastreabilidade de componentes</span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="app-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
+    <div class="modal-backdrop" data-modal-backdrop></div>
+    <div class="modal-panel">
+      <h2 id="app-modal-title" class="modal-title">Confirmar</h2>
+      <p id="app-modal-body" class="modal-body"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-modal-cancel>Cancelar</button>
+        <button type="button" class="btn btn-danger" data-modal-confirm>Confirmar</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

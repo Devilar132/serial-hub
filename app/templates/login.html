@@ -1,0 +1,75 @@
+{% from 'macros/icons.html' import i %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#12151c" />
+  <title>Entrar — Serial Hub · MTW</title>
+  <link rel="stylesheet" href="/static/styles.css?v=14" />
+  <link rel="icon" href="/static/mtw-logo.png" type="image/png" />
+</head>
+<body class="login-body">
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <div class="login-page">
+    <section class="login-hero">
+      <div class="login-hero-inner">
+        <img src="/static/mtw-logo.png" alt="MTW" class="hero-logo" width="200" height="60" />
+        <p class="hero-tag">Plataforma corporativa</p>
+        <h1>Controle total do serial ao estoque.</h1>
+        <p class="lead">Substitua planilhas e modais lentos por um fluxo claro: cadastro, movimentação e confirmação com auditoria.</p>
+
+        <div class="hero-cards">
+          <div class="hero-card">
+            {{ i('package', 'hero-card-ico') }}
+            <strong>Componentes</strong>
+            <span>SN único no servidor</span>
+          </div>
+          <div class="hero-card">
+            {{ i('truck', 'hero-card-ico') }}
+            <strong>Movimentações</strong>
+            <span>Rascunho → confirmar</span>
+          </div>
+          <div class="hero-card">
+            {{ i('activity', 'hero-card-ico') }}
+            <strong>Histórico</strong>
+            <span>Timeline por peça</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <div class="login-card-head">
+          {{ i('sparkles', 'login-spark') }}
+          <div>
+            <h2>Acesso seguro</h2>
+            <p class="subtitle">Use suas credenciais MTW</p>
+          </div>
+        </div>
+        {% if error %}
+        <div class="alert">{{ i('x-circle', 'alert-ico') }} {{ error }}</div>
+        {% endif %}
+        <form method="post" action="/login" class="form-stack">
+          <div class="field field-icon">
+            <label for="username">Usuário</label>
+            <span class="field-icon-wrap">{{ i('users', 'field-ico') }}<input id="username" name="username" type="text" required autocomplete="username" placeholder="Admin" /></span>
+          </div>
+          <div class="field field-icon">
+            <label for="password">Senha</label>
+            <span class="field-icon-wrap">{{ i('shield', 'field-ico') }}<input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" /></span>
+          </div>
+          <button type="submit" class="btn btn-block btn-lg">
+            {{ i('check-circle', 'btn-ico') }} Entrar no Serial Hub
+          </button>
+        </form>
+        <p class="login-foot muted">© MTW · Serial Hub</p>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

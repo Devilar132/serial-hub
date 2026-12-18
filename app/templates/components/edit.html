@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from 'macros/icons.html' import i %}
+{% block title %}Editar {{ component.name }} — Serial Hub{% endblock %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Trilha">
+  <a href="/components">Componentes</a>
+  {{ i('chevron-right') }}
+  <a href="/components/{{ component.id }}">{{ component.name }}</a>
+  {{ i('chevron-right') }}
+  <span class="breadcrumb-current">Editar</span>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Editar componente</h1>
+    <p class="page-subtitle">
+      Serial <span class="sn-chip">{{ component.serial_number }}</span> — não pode ser alterado.
+    </p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-secondary" href="/components/{{ component.id }}">{{ i('arrow-left', 'btn-ico') }} Voltar</a>
+  </div>
+</div>
+
+<div class="form-page">
+  <div class="card form-panel">
+    <p class="section-label">{{ i('pencil') }} Dados do componente</p>
+    <form method="post" action="/components/{{ component.id }}/edit" class="form-stack form-grid">
+      <div class="field field-span-all">
+        <label>Tipo / serial</label>
+        <p class="hint" style="margin:0">{{ format_kind_label(component.kind) }} · SN fixo <span class="sn-chip">{{ component.serial_number }}</span></p>
+      </div>
+      <div class="field">
+        <label for="name">Nome do produto</label>
+        <input id="name" name="name" required value="{{ component.name }}" />
+      </div>
+      <div class="field">
+        <label for="version">Versão</label>
+        <input id="version" name="version" required value="{{ component.version }}" />
+      </div>
+      <div class="field">
+        <label for="product_code">Código do produto</label>
+        <input id="product_code" name="product_code" required value="{{ component.product_code }}" />
+      </div>
+      <div class="field">
+        <label for="ncm">NCM</label>
+        <input id="ncm" name="ncm" type="number" required value="{{ component.ncm }}" />
+      </div>
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          {% for s in ComponentStatus %}
+          <option value="{{ s.value }}" {% if component.status == s %}selected{% endif %}>{{ s.value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="material_responsible">Responsável pelo material</label>
+        <input id="material_responsible" name="material_responsible" value="{{ component.material_responsible or '' }}" placeholder="Ex.: João Silva" />
+      </div>
+      <div class="field">
+        <label for="cost">Custo</label>
+        <input id="cost" name="cost" inputmode="decimal" value="{{ format_cost_input(component.cost) }}" placeholder="Ex.: 1500,00" />
+      </div>
+      <div class="field field-span-all">
+        <label for="notes">Observações</label>
+        <textarea id="notes" name="notes" placeholder="Opcional">{{ component.notes or '' }}</textarea>
+      </div>
+      <div class="form-actions actions-row" style="border-top:none;padding-top:0;margin-top:0">
+        <button type="submit" class="btn">{{ i('check-circle', 'btn-ico') }} Salvar alterações</button>
+        <a class="btn btn-secondary" href="/components/{{ component.id }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+  <aside class="card form-hints">
+    <p class="section-label">{{ i('shield') }} Edição</p>
+    <ul>
+      <li><strong>Serial fixo</strong> — rastreabilidade e movimentações usam o SN original.</li>
+      <li>Mudança de <strong>status</strong> entra no histórico da peça.</li>
+      <li>Para excluir, use o botão na ficha do componente.</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

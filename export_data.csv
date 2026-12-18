@@ -1,0 +1,7 @@
+id,observacao,tipo,descricao,data,notaFiscal,status,componentes
+4,Venda ocorrida nov2024,Venda,Venda TESTE HUPE,31 de outubro de 2024 às 11:02:34,5678,0,
+5,,Venda,HUPE,19 de novembro de 2024 às 12:00:10,,1,
+7,3 SiRISDev Interf. Board descartadas,Descarte,Ajuste de protótipo e PSMA2-ES,4 de agosto de 2025 às 11:52:06,S/N,1,
+8,40 PoE PSU entregues como protótipos s/ SN,Venda,Instalação Protótipo para PSMA2-ES,4 de agosto de 2025 às 11:57:54,S/N,1,
+9,10 unidades para Poc sem venda/NF,Descarte,Utilizado no prototipo do SiRIS na PCE-PR,5 de agosto de 2025 às 16:04:06,S/N,1,
+10,4 unidades para testes de protótipo,Descarte,GSD V1.6 - Utilizados como protótipo para testes,5 de agosto de 2025 às 18:29:23,S/N,1,
